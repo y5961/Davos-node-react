@@ -20,14 +20,14 @@ const login = async (req, res) => {
 }
 
 const register = async (req, res) => {
-    const { username, password, name, email, phone, role } = req.body
+    const { username, password, name, email, phone } = req.body
     if (!name || !username || !password)
         return res.status(400).json({ message: 'some fields are required' })
     const duplicate = await User.findOne({ username }).lean()
     if (duplicate)
         return res.status(409).json({ message: "Duplicate username" })
     const hashedPwd = await bcrypt.hash(password, 10)
-    const userObject = { name, email, username, phone, password: hashedPwd, role }
+    const userObject = { name, email, username, phone, password: hashedPwd, role: 'User' }
     const user = await User.create(userObject)
     if (user) {
         const userInfo = { _id: user._id, name: user.name, role: user.role, username: user.username, email: user.email }
